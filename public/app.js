@@ -8,6 +8,10 @@ const state = { ingredients: [], recipes: [] };
 
 const fmt = (n) => (Number(n) || 0).toFixed(2).replace('.', ',');
 const money = (n) => `<span class="num">${fmt(n)}</span> د.م`;
+const fmtQty = (n) => {
+  const v = Number(n) || 0;
+  return Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : fmt(v);
+};
 const pctTxt = (n) => `<span class="num">${(Number(n) || 0).toFixed(1).replace('.', ',')}</span>%`;
 const esc = (s) =>
   String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -562,10 +566,10 @@ function printFiche(r) {
   const rows = c.lines.map((l) => `
     <tr>
       <td>${esc(l.name)}</td>
-      <td class="n">${fmt(l.qty)} ${l.qty_label}</td>
+      <td class="n">${fmtQty(l.qty)} ${l.qty_label}</td>
       <td class="n">${fmt(l.price)} / ${l.unit_label}</td>
       <td class="n">${fmt(l.cost)}</td>
-      <td class="n">${(l.share || 0).toFixed(1)}%</td>
+      <td class="n">${(l.share || 0).toFixed(1).replace('.', ',')}%</td>
     </tr>`).join('');
 
   $('#printArea').innerHTML = `

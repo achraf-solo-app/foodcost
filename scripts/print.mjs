@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core';
+const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'shell', args: ['--no-sandbox'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+await page.goto('http://127.0.0.1:8099/#/recipes', { waitUntil: 'networkidle2' });
+await page.waitForSelector('.rec-card');
+await page.click('.rec-card');
+await page.waitForSelector('#printBtn');
+await page.evaluate(() => { window.print = () => {}; });
+await page.click('#printBtn');
+await new Promise(r => setTimeout(r, 500));
+await page.emulateMediaType('print');
+await page.pdf({ path: '/downloads/fiche-a4.pdf', format: 'A4', printBackground: true, margin: { top: '12mm', bottom: '10mm', left: '12mm', right: '12mm' } });
+await browser.close();
+console.log('pdf ok');
